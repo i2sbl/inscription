@@ -1,503 +1,297 @@
-# 📚 EasyBTS - Lycée Fulbert (V1) : Documentation Technique
+# 📚 EasyBTS - Système d'Inscription BTS SIO
 
-## Guide d'Installation Point-Par-Point
+## Qu'est-ce que cette application ?
 
-Ce document est le guide de référence complet pour installer, configurer et lancer l'application EasyBTS, en fournissant toutes les étapes d'infrastructure et de code.
+EasyBTS est une **application web** qui permet aux candidats de s'inscrire en ligne au BTS SIO et aux administrateurs de gérer les candidatures.
 
------
+**Pour les candidats :**
+- Créer un compte
+- Remplir un formulaire d'inscription
+- Sauvegarder son travail avant de finir
+- Soumettre le dossier complet
+- Suivre l'état de la candidature
 
-## 1\. 🔍 Contexte du Projet et Stack Technologique
+**Pour l'administration :**
+- Voir tous les dossiers reçus
+- Filtrer et chercher des candidatures
+- Valider ou refuser un dossier
+- Télécharger les données en Excel
+- Envoyer des messages aux candidats
 
-### 1.1. Objectifs Fonctionnels
+---
 
-L'application EasyBTS est une plateforme web visant à dématérialiser le processus d'admission au BTS SIO.
+## Comment ça marche ?
 
-* **Sécurité et Suivi** : Assurer l'intégrité des données et permettre le suivi précis du statut de chaque dossier (`en_attente`, `valide`, `refuse`).
-* **Accessibilité** : Offrir une interface conforme aux normes de l'État (via le DSFR) pour les candidats et le personnel administratif.
-* **Efficacité** : Fournir des outils d'administration (filtration, export CSV) pour rationaliser le travail du secrétariat.
+1. Un candidat ouvre son navigateur (Chrome, Firefox, Safari, Edge)
+2. Il tape l'adresse de l'application (ex: `http://mon-ordinateur:8000`)
+3. Il arrive sur la page d'accueil
+4. Il peut créer un compte ou se connecter
+5. Il remplit le formulaire d'inscription en ligne
+6. L'application enregistre ses données dans un serveur
+7. L'administrateur peut voir les dossiers et les valider
 
-### 1.2. Architecture Logicielle et Outils
+---
 
-Le projet est basé sur une stack **Symfony** moderne, garantissant la robustesse et la maintenabilité.
+## Avant de commencer : ce qu'il faut installer
 
-| Composant | Rôle Précis | Justification Technique |
-| :--- | :--- | :--- |
-| **Backend** | **Symfony 6+ (PHP 8.1+)** | Fournit le routing, le conteneur de services et la structure MVC. |
-| **ORM** | **Doctrine** | Gère la persistance des données et le mappage Entité-Table, évitant le SQL natif. |
-| **SGBD** | **MySQL / MariaDB** | Stockage relationnel des données d'inscription. |
-| **Frontend** | **DSFR (npm)** | Assure la conformité graphique aux standards de l'administration française (accessibilité et identité). |
+Vous aurez besoin d'installer **5 logiciels gratuits** sur votre ordinateur.
 
------
+Si vous avez déjà tous ces logiciels, vous pouvez passer à la section **"Étape 1"**.
 
-## 2\. 🛡️ Modèle de Données et Sécurité Logique
+### 1. Installer PHP
 
-### 2.1. Structure du Dossier (Entités Centrales)
+**Qu'est-ce que c'est ?** PHP est le langage que l'application utilise.
 
-L'intégrité de chaque candidature repose sur l'entité centrale `Etudiant`.
+**Sur Windows :**
+1. Allez sur https://windows.php.net/download/
+2. Téléchargez la version "Thread Safe" (la plus récente, ex: 8.2)
+3. Décompressez le fichier téléchargé dans `C:\php`
+4. Ouvrez le menu Démarrer et tapez "variables d'environnement"
+5. Cliquez sur "Modifier les variables d'environnement système"
+6. Cliquez sur "Variables d'environnement"
+7. Cliquez sur "Nouveau" (dans la partie "Variables utilisateur")
+8. Tapez `PATH` dans le nom et `C:\php` dans la valeur
+9. Cliquez sur "OK" plusieurs fois
+10. Redémarrez votre ordinateur
+11. Ouvrez l'Invite de Commande (menu Démarrer > cmd) et tapez : `php -v`
+12. Vous devez voir un numéro de version (ex: PHP 8.2.0)
 
-* L'entité **`Etudiant`** est liée à toutes les informations annexes par des relations **One-to-One** (1:1), assurant qu'il n'y a qu'une seule adresse, un seul jeu de documents, et un seul compte utilisateur par candidat.
-* L'utilisation des **Migrations Doctrine** garantit que la structure de la base de données est toujours synchronisée avec les classes **Entité** du code source.
+**Sur Mac :**
+1. Installez Homebrew (si pas encore : https://brew.sh)
+2. Ouvrez le Terminal et tapez : `brew install php`
+3. Tapez : `php -v` pour vérifier
 
-### 2.2. Gestion des Rôles et Authentification
+**Linux (Ubuntu) :**
+1. Ouvrez le Terminal et tapez : `sudo apt-get install php php-mysql php-xml php-intl`
+2. Tapez : `php -v` pour vérifier
 
-La sécurité est gérée par le composant **Symfony Security**.
+### 2. Installer Composer
 
-* **`ROLE_USER`** : Rôle attribué aux candidats pour l'accès aux formulaires et au suivi de leur propre dossier.
-* **`ROLE_ADMIN`** : Rôle attribué au personnel pour l'accès au tableau de bord de gestion et aux actions d'export/validation.
+**Qu'est-ce que c'est ?** Composer est un gestionnaire de paquets pour télécharger les librairies PHP que l'application utilise.
 
------
+**Sur Windows, Mac et Linux :**
+1. Allez sur https://getcomposer.org/download/
+2. Téléchargez "Composer-Setup.exe" (Windows) ou suivez les instructions pour Mac/Linux
+3. Installez-le (acceptez tous les paramètres par défaut)
+4. Ouvrez l'Invite de Commande (Windows) ou Terminal (Mac/Linux) et tapez : `composer --version`
+5. Vous devez voir un numéro de version
 
-## 3. 📌 Cas d'Utilisation du Projet
+### 3. Installer Node.js et npm
 
-```mermaid
-graph LR
-Visiteur["Visiteur"]
-Etudiant["Étudiant"]
-Admin["Administrateur"]
+**Qu'est-ce que c'est ?** Node.js et npm permettent de télécharger les ressources frontend (images, styles).
 
-UC1["Consulter l'accueil"]
-UC2["Créer un compte"]
-UC3["Se connecter"]
-UC4["Consulter formations"]
-UC5["Consulter documents"]
-UC6["Accéder à l'aide"]
-UC7["Remplir dossier d'inscription BTS"]
-UC8["Sauvegarder brouillon"]
-UC9["Soumettre dossier"]
-UC10["Consulter l'état du dossier"]
-UC11["Télécharger les documents PDF"]
-UC12["Consulter son dossier"]
-UC13["Voir tableau de bord"]
-UC14["Voir tous les dossiers"]
-UC15["Filtrer les inscriptions"]
-UC16["Consulter détail dossier"]
-UC17["Valider dossier"]
-UC18["Refuser dossier"]
-UC19["Envoyer un message à l'étudiant"]
-UC20["Consulter les utilisateurs"]
-UC21["Exporter les dossiers CSV"]
+**Sur Windows, Mac et Linux :**
+1. Allez sur https://nodejs.org/
+2. Téléchargez la version "LTS" (la plus stable)
+3. Installez-la (acceptez tous les paramètres par défaut, cochez "Add to PATH")
+4. Redémarrez votre ordinateur
+5. Ouvrez l'Invite de Commande (Windows) ou Terminal (Mac/Linux) et tapez : `node --version`
+6. Vous devez voir un numéro de version (ex: v18.0.0)
 
-Visiteur --> UC1
-Visiteur --> UC2
-Visiteur --> UC3
-Visiteur --> UC4
-Visiteur --> UC5
-Visiteur --> UC6
+### 4. Installer MySQL
 
-Etudiant --> UC7
-Etudiant --> UC8
-Etudiant --> UC9
-Etudiant --> UC10
-Etudiant --> UC11
-Etudiant --> UC12
+**Qu'est-ce que c'est ?** MySQL est une base de données où sont stockées tous les dossiers d'inscription.
 
-Admin --> UC13
-Admin --> UC14
-Admin --> UC15
-Admin --> UC16
-Admin --> UC17
-Admin --> UC18
-Admin --> UC19
-Admin --> UC20
-Admin --> UC21
+**Sur Windows :**
+1. Allez sur https://dev.mysql.com/downloads/mysql/
+2. Téléchargez "Windows (x86, 64-bit), ZIP Archive"
+3. Décompressez-le dans `C:\mysql`
+4. Ouvrez l'Invite de Commande en tant qu'administrateur
+5. Tapez : `cd C:\mysql\bin`
+6. Tapez : `mysqld --install`
+7. Tapez : `net start MySQL` pour démarrer le service
+8. Tapez : `mysql -u root` pour vérifier (vous devez voir `mysql>`). Tapez `exit` pour quitter.
 
-UC9 -.-> UC7
-UC9 -.-> UC11
-UC17 -.-> UC19
-UC18 -.-> UC19
-UC16 -.-> UC17
-UC16 -.-> UC18
-```
+**Sur Mac :**
+1. Installez Homebrew (si pas encore : https://brew.sh)
+2. Ouvrez le Terminal et tapez : `brew install mysql`
+3. Tapez : `mysql.server start`
+4. Tapez : `mysql -u root` pour vérifier
 
------
+**Sur Linux (Ubuntu) :**
+1. Ouvrez le Terminal et tapez : `sudo apt-get install mysql-server`
+2. Tapez : `sudo service mysql start`
+3. Tapez : `mysql -u root` pour vérifier
 
-## 4\. 🗃️ Schéma UML de la Base de Données
+### 5. Installer Git
 
-```mermaid
-classDiagram
-direction LR
+**Qu'est-ce que c'est ?** Git permet de télécharger et de gérer le code source.
 
-class Utilisateur {
-   +int id
-   +string identifiant
-   +string motDePasse
-   +string role
-}
+**Sur Windows :**
+1. Allez sur https://git-scm.com/download/win
+2. Téléchargez et installez (acceptez tous les paramètres par défaut)
+3. Ouvrez l'Invite de Commande et tapez : `git --version`
+4. Vous devez voir un numéro de version
 
-class Admin {
-   +string identifiant
-   +string motDePasse
-}
+**Sur Mac :**
+1. Ouvrez le Terminal et tapez : `brew install git`
 
-class Etudiant {
-   +int idEtudiant
-   +string nom
-   +string prenom
-   +string tel
-   +string email
-   +date dateNaissance
-   +bool sexe
-   +string adresseMedicale
-   +string diplome
-   +text draftJson
-   +string statut
-   +text messageAdmin
-}
+**Sur Linux (Ubuntu) :**
+1. Ouvrez le Terminal et tapez : `sudo apt-get install git`
 
-class Adresse {
-   +string idAdresse
-   +string rue
-   +string ville
-   +string commune
-   +string departement
-}
+---
 
-class Transport {
-   +string idTransport
-   +string vehicule
-   +string pDimmatriculation
-}
+## Étape 1 : Récupérer le code de l'application
 
-class DocEtudiant {
-   +int idDocet
-   +string nomAssSco
-   +string nAssSco
-   +string adresseAssSco
-   +date lastVacc
-   +string nomDoc
-   +string adresseDoc
-   +string telDoc
-   +string nSecuSocial
-   +string carteVitale
-   +string diplome
-   +string photoIdentite
-   +string certificatScolarite
-}
+1. Choisissez un dossier où vous voulez mettre l'application (ex: `C:\Mes Documents\inscription`)
+2. Ouvrez l'Invite de Commande (Windows) ou Terminal (Mac/Linux)
+3. Navigez jusqu'à ce dossier. Par exemple :
+   - **Windows** : `cd C:\Mes Documents`
+   - **Mac/Linux** : `cd ~/Documents`
+4. Tapez : `git clone https://github.com/Wilou-36/Inscription easybts`
+5. Le code va se télécharger dans un dossier nommé `easybts`
+6. Tapez : `cd easybts`
 
-class ResponsableLegal {
-   +int idRespleg
-   +string nom
-   +string prenom
-   +string profession
-   +string tel
-   +string cp
-   +string email
-   +string nomEmp
-   +string adresseEmp
-}
+---
 
-class DossSco {
-   +int idSco
-   +string regimeSco
-   +string specialite
-}
+## Étape 2 : Installer les dépendances
 
-class Scolarite {
-   +string idScolar
-   +string classe
-   +string lv1
-   +string lv2
-   +string etablissement
-   +string option
-}
+1. L'Invite de Commande doit être ouverte dans le dossier `easybts`
+2. Tapez : `composer install`
+3. Attendez que ça finisse (ça peut prendre quelques minutes)
+4. Puis tapez : `npm install @gouvfr/dsfr`
 
-class AnneeSco {
-   +date annee
-   +string intitule
-   +datetime dateOuverture
-   +datetime dateFermeture
-}
+---
 
-Adresse "1" <-- "0..*" Etudiant : id_adresse
-Transport "1" <-- "0..*" Etudiant : id_transport
-DocEtudiant "1" <-- "0..*" Etudiant : id_docet
-DossSco "1" <-- "0..*" Etudiant : id_sco
-ResponsableLegal "1" <-- "0..*" Etudiant : id_respleg
-Utilisateur "1" <-- "0..*" Etudiant : utilisateur_id
+## Étape 3 : Configurer la base de données
 
-Adresse "1" <-- "0..*" ResponsableLegal : id_adresse
-Scolarite "1" <-- "0..*" DossSco : id_scolar
-AnneeSco "1" <-- "0..*" DossSco : annee
-AnneeSco "1" <-- "0..*" Scolarite : annee
+1. L'Invite de Commande doit être ouverte dans le dossier `easybts`
+2. Tapez : `copy .env .env.local` (Windows) ou `cp .env .env.local` (Mac/Linux)
+3. Ouvrez le fichier `.env.local` avec un éditeur de texte (Notepad, Visual Studio Code, etc.)
+4. Cherchez la ligne qui dit `DATABASE_URL=`
+5. Remplacez-la par : `DATABASE_URL="mysql://root@127.0.0.1:3306/easybts_db"`
+   (Si vous avez mis un mot de passe pour MySQL, écrivez : `DATABASE_URL="mysql://root:votre_mot_de_passe@127.0.0.1:3306/easybts_db"`)
+6. Sauvegardez le fichier
+7. Retournez à l'Invite de Commande et tapez : `php bin/console doctrine:database:create`
+8. Tapez : `php bin/console doctrine:migrations:migrate` et appuyez sur "y"
+9. Tapez : `mysql -u root -p easybts_db < jeu_donnees.sql` (mettez votre mot de passe si vous en avez un)
 
-Utilisateur "1" <-- "0..1" Admin : identifiant
-```
+---
 
------
+## Étape 4 : Démarrer l'application
 
-## 5\. 🛠️ Guide d'Installation Point-Par-Point (6 Étapes)
+1. L'Invite de Commande doit être ouverte dans le dossier `easybts`
+2. Tapez : `php -S 127.0.0.1:8000 -t public/`
+3. Vous devez voir : `Listening on http://127.0.0.1:8000`
+4. Ouvrez votre navigateur (Chrome, Firefox, Safari, Edge)
+5. Tapez dans la barre d'adresse : `http://127.0.0.1:8000`
+6. Vous devez voir la page d'accueil
 
-Ce guide est un chemin d'exécution séquentiel, assumant que vous partez d'une machine de développement propre (hôte) avec les prérequis installés.
+---
 
-### 5.0. Prérequis Système
+## Comment utiliser l'application
 
-Avant de commencer, assurez-vous d'avoir installé les outils suivants sur votre machine :
+### En tant que candidat
 
-| Outil | Version Minimale | Extensions/Packages Requis |
-| :--- | :--- | :--- |
-| **PHP** | 8.1+ | `pdo_mysql`, `intl`, `xml`, `mbstring`, `curl`, `zip` |
-| **Composer** | 2.0+ | Gestionnaire de dépendances PHP |
-| **Node.js & npm** | 16+ | Pour l'installation du DSFR |
-| **MySQL/MariaDB** | 5.7+ / 10.3+ | Serveur de base de données |
-| **Symfony CLI** | Dernière version | (Optionnel mais recommandé) |
-| **Git** | 2.0+ | Pour cloner le dépôt |
+1. **Accueil** : Vous arrivez sur la page d'accueil avec deux boutons
+2. **Créer un compte** (si c'est votre première fois) :
+   - Cliquez sur "Créer un compte"
+   - Entrez un identifiant (ex: votre email)
+   - Entrez un mot de passe
+   - Cliquez sur "Créer un compte"
+3. **Se connecter** (si vous déjà un compte) :
+   - Cliquez sur "Se connecter"
+   - Entrez votre identifiant et mot de passe
+   - Cliquez sur "Se connecter"
+4. **Remplir le dossier** :
+   - Une fois connecté, cliquez sur "Nouvelle inscription"
+   - Remplissez les informations : nom, prenom, adresse, etc.
+   - Vous pouvez cliquer sur "Sauvegarder le brouillon" pour arrêter et continuer plus tard
+   - Quand c'est fini, cliquez sur "Envoyer le dossier"
+   - Un email de confirmation vous est envoyé
+5. **Suivre le dossier** :
+   - Vous pouvez à tout moment cliquer sur "Mon dossier" pour voir l'état
+   - Vous verrez "En attente", "Validé" ou "Refusé"
 
-**Vérification rapide des versions :**
+### En tant qu'administrateur
+
+**Comptes de test pré-chargés :**
+- Identifiant : `admin@fulbert.fr`
+- Mot de passe : `password`
+
+1. **Se connecter** :
+   - Allez sur `http://127.0.0.1:8000`
+   - Cliquez sur "Se connecter"
+   - Entrez `admin@fulbert.fr` et `password`
+2. **Voir les dossiers** :
+   - Une fois connecté, cliquez sur "Administration"
+   - Vous voyez la liste de tous les dossiers
+3. **Filtrer** :
+   - Vous pouvez filtrer par statut (en attente, validé, refusé)
+   - Vous pouvez filtrer par formation (BTS SIO, etc.)
+4. **Voir un dossier complet** :
+   - Cliquez sur un dossier pour voir tous les détails
+5. **Valider ou refuser** :
+   - En bas du dossier, cliquez sur "Valider" ou "Refuser"
+   - Tapez un message (ex: "Bravo ! Vous êtes accepté")
+   - Cliquez sur "Confirmer"
+   - Un email est automatiquement envoyé au candidat
+6. **Télécharger les données** :
+   - Cliquez sur "Exporter en CSV"
+   - Un fichier Excel se télécharge avec tous les dossiers
+
+---
+
+## Comptes de test
+
+Vous pouvez tester l'application avec ces comptes pré-chargés :
+
+### Administrateur
+- **Identifiant** : `admin@fulbert.fr`
+- **Mot de passe** : `password`
+
+### Candidats
+- **Candidat 1 (dossier validé)** 
+  - Identifiant : `samir.elhassani@test.com`
+  - Mot de passe : `password`
+  - État : Validé ✓
+
+- **Candidat 2 (dossier refusé)**
+  - Identifiant : `marc.legrand@test.com`
+  - Mot de passe : `password`
+  - État : Refusé ✗
+
+- **Candidat 3 (dossier en attente)**
+  - Identifiant : `lea.bertrand@test.com`
+  - Mot de passe : `password`
+  - État : En attente ⏳
+
+---
+
+## Besoin d'aide ?
+
+### L'application ne démarre pas
+1. Vérifiez que MySQL est démarré
+2. Vérifiez que le port 8000 n'est pas utilisé
+3. Vérifiez que vous êtes bien dans le dossier `easybts`
+4. Essayez de redémarrer votre ordinateur
+
+### Je vois une erreur "Connection refused"
+1. Ouvrez l'Invite de Commande comme administrateur (Windows)
+2. Tapez : `mysql -u root` pour vérifier que MySQL est démarré
+3. Si ça ne marche pas, MySQL n'est pas lancé. Redémarrez-le :
+   - **Windows** : `net start MySQL`
+   - **Mac** : `mysql.server start`
+   - **Linux** : `sudo service mysql start`
+
+### Je ne vois pas mes données
+1. Vérifiez que vous avez bien tapé : `php bin/console doctrine:migrations:migrate`
+2. Vérifiez que vous avez bien tapé : `mysql -u root -p easybts_db < jeu_donnees.sql`
+3. Recommencez ces deux commandes
+
+### Je ne me souviens plus du mot de passe
+Vous pouvez réinitialiser les données de test en retapant :
 ```bash
-php -v
-composer -V
-node -v
-npm -v
-mysql --version
-symfony version  # Si installé
+mysql -u root -p easybts_db < jeu_donnees.sql
 ```
+Tous les comptes seront réinitialisés avec le mot de passe : `password`
 
-### 5.1. Étape 1 : Mise en Place de l'Infrastructure du Serveur BDD
+---
 
-Le serveur de base de données doit être créé et configuré pour être accessible depuis la machine hôte.
+## Questions supplémentaires ?
 
-#### 5.1.1. Choix et Initialisation du Serveur SGBD
+Consultez la documentation Symfony : https://symfony.com/doc/current/index.html
 
-* **Si VM (Virtual Machine)** : Créez une VM (ex: Ubuntu), installez le paquet `mysql-server` et assurez-vous que le **port 3306 est ouvert** et accessible depuis l'IP de votre machine hôte.
-* **Si Docker (Recommandé en Dev)** : Lancez un conteneur MariaDB/MySQL.
-* **Si Local** : Utilisez le serveur MySQL/MariaDB installé localement (XAMPP, WAMP, ou installation native).
-
-#### 5.1.2. Création de l'Utilisateur de l'Application
-
-Connectez-vous à la console MySQL de votre serveur BDD pour créer l'utilisateur qui sera utilisé par Symfony.
-
-| Commande MySQL | Objectif Précis |
-| :--- | :--- |
-| `CREATE USER 'easybts_user'@'%' IDENTIFIED BY 'password_fort';` | Crée l'utilisateur **`easybts_user`** pour la connexion à distance. (`%` permet l'accès depuis n'importe quelle IP, à adapter selon vos besoins de sécurité). |
-| `GRANT ALL PRIVILEGES ON easybts_db.* TO 'easybts_user'@'%';` | Donne tous les droits nécessaires à Doctrine pour créer et manipuler la base de données `easybts_db`. |
-| `FLUSH PRIVILEGES;` | Active les nouvelles permissions immédiatement. |
-
-### 5.2. Étape 2 : Récupération du Code et Dépendances
-
-Ces commandes sont exécutées sur votre **machine hôte** (poste de développement).
-
-| Action | Commande | Explication Détaillée |
-| :--- | :--- | :--- |
-| **Clonage du Dépôt** | `git clone https://github.com/Wilou-36/Inscription easybts` | **Clône le dépôt** du projet dans le dossier `easybts`. |
-| **Accès au Projet** | `cd easybts` | Se positionne dans le répertoire racine du projet. Toutes les commandes suivantes sont exécutées d'ici. |
-| **Dépendances PHP** | `composer install` | Lit le fichier `composer.lock` et télécharge précisément toutes les dépendances Backend (Symfony, Doctrine). |
-| **Dépendances Frontend** | `npm install @gouvfr/dsfr` | Installe le paquet du **Design System de l'État Français (DSFR)** pour les composants visuels. |
-
-### 5.3. Étape 3 : Configuration du Lien BDD et Variables d'Environnement
-
-Cette étape connecte le code au serveur BDD et configure les paramètres essentiels de l'application.
-
-1. **Configuration du Fichier `.env.local`** :
-
-   * Créez le fichier **`.env.local`** à la racine du projet (si non existant).
-   * Définissez les variables suivantes en adaptant les valeurs à votre environnement :
-
-```env
-# Configuration de l'environnement
-APP_ENV=dev
-APP_SECRET=CHANGEZ_CETTE_CLE_SECRETE_PAR_UNE_CHAINE_ALEATOIRE
-
-# Configuration de la base de données
-# Format : mysql://USER:PASSWORD@HOST_IP:PORT/DB_NAME
-DATABASE_URL="mysql://easybts_user:password_fort@127.0.0.1:3306/easybts_db?serverVersion=8.0"
-
-# Configuration du mailer (pour les notifications par email)
-MAILER_DSN=smtp://localhost:1025
-# En production, utilisez un service SMTP réel comme :
-# MAILER_DSN=smtp://user:pass@smtp.example.com:465
-```
-
-2. **Création de la Base de Données Logique** :
-
-   * Se connecte au serveur SGBD et envoie l'instruction `CREATE DATABASE easybts_db;`.
-
-```bash
-php bin/console doctrine:database:create
-```
-
-3. **Création des Tables (Schéma)** :
-   * Exécute toutes les migrations Doctrine pour créer toutes les tables et colonnes basées sur les Entités du projet.
-
-```bash
-php bin/console doctrine:migrations:migrate --no-interaction
-```
-
-### 5.4. Étape 4 : Initialisation du Schéma et Insertion des Données de Test 📝
-
-Pour le développement, nous créons d'abord le schéma complet, puis injectons 15 dossiers de test, incluant tous les scénarios de statut possibles.
-
-1. **Exécution du Script de Création du Schéma** :
-
-   * Le fichier **`script_bdd.sql`** contient toutes les instructions CREATE TABLE, INDEX, VIEWS, PROCEDURES, et TRIGGERS.
-
-```bash
-mysql -u easybts_user -p easybts_db < script_bdd.sql
-```
-
-2. **Insertion des Données de Test** :
-
-   * Le fichier **`jeu_donnees.sql`** contient 15 dossiers complets avec différents statuts.
-   * Cette commande **vide les tables existantes** (`TRUNCATE TABLE`) avant d'insérer les nouvelles données.
-
-```bash
-mysql -u easybts_user -p easybts_db < jeu_donnees.sql
-```
-
-**Comptes de Test Pré-chargés :**
-
-| Rôle | Identifiant | Mot de Passe | Statut dans la BDD |
-| :--- | :--- | :--- | :--- |
-| **Administrateur** | `admin@fulbert.fr` | `password` | `ROLE_ADMIN` |
-| **Étudiant (Validé)** | `samir.elhassani@test.com` | `password` | `statut: valide` |
-| **Étudiant (Refusé)** | `marc.legrand@test.com` | `password` | `statut: refuse` |
-| **Étudiant (En attente)** | `lea.bertrand@test.com` | `password` | `statut: en_attente` |
-
-### 5.5. Étape 5 : Compilation des Assets Frontend (Optionnel)
-
-Si le projet utilise Webpack Encore pour gérer les assets :
-
-```bash
-npm run build
-# Ou en mode développement avec watch :
-npm run watch
-```
-
-### 5.6. Étape 6 : Démarrage du Serveur et Validation Finale
-
-L'application est maintenant entièrement configurée et prête à être exécutée.
-
-1. **Lancement du Serveur** :
-
-```bash
-# Avec Symfony CLI (recommandé)
-symfony server:start
-
-# Ou avec le serveur PHP intégré
-php -S 127.0.0.1:8000 -t public/
-```
-
-2. **Accès à l'Application** :
-   * Ouvrez votre navigateur à l'adresse : **`https://127.0.0.1:8000/`** (ou `http://127.0.0.1:8000/` selon votre configuration)
-
-**Validation Finale :**
-
-* **Test Admin** : Connectez-vous avec `admin@fulbert.fr` / `password` et vérifiez que le tableau de bord affiche les **15 dossiers** chargés.
-* **Test Utilisateur** : Connectez-vous avec `samir.elhassani@test.com` / `password` pour vérifier l'affichage du statut `valide`.
-
------
-
-## 6\. 📁 Structure du Projet
-
-```
-easybts/
-├── assets/              # Fichiers frontend (JS, CSS)
-├── bin/                 # Scripts exécutables (console)
-├── config/              # Fichiers de configuration Symfony
-├── migrations/          # Migrations Doctrine
-├── public/              # Point d'entrée web (index.php)
-│   └── uploads/         # Fichiers uploadés par les utilisateurs
-├── src/                 # Code source PHP
-│   ├── Controller/      # Contrôleurs (logique métier)
-│   ├── Entity/          # Entités Doctrine (modèle de données)
-│   ├── Form/            # Formulaires Symfony
-│   └── Repository/      # Repositories Doctrine
-├── templates/           # Templates Twig (vues)
-├── tests/               # Tests automatisés
-├── var/                 # Fichiers temporaires (cache, logs)
-├── vendor/              # Dépendances Composer
-├── script_bdd.sql       # Script de création du schéma
-├── jeu_donnees.sql      # Données de test
-├── .env                 # Configuration par défaut
-├── .env.local           # Configuration locale (à créer)
-├── composer.json        # Dépendances PHP
-└── README.md            # Ce fichier
-```
-
------
-
-## 7\. 🔧 Commandes Utiles
-
-### Gestion de la Base de Données
-```bash
-# Créer la base de données
-php bin/console doctrine:database:create
-
-# Exécuter les migrations
-php bin/console doctrine:migrations:migrate
-
-# Créer une nouvelle migration
-php bin/console make:migration
-
-# Vérifier le schéma
-php bin/console doctrine:schema:validate
-```
-
-### Gestion du Cache
-```bash
-# Vider le cache
-php bin/console cache:clear
-
-# Vider le cache en production
-php bin/console cache:clear --env=prod
-```
-
-### Tests
-```bash
-# Exécuter les tests
-php bin/phpunit
-
-# Exécuter les tests avec couverture
-php bin/phpunit --coverage-html var/coverage
-```
-
-### Assets
-```bash
-# Compiler les assets en mode développement
-npm run build
-
-# Compiler et surveiller les changements
-npm run watch
-
-# Compiler pour la production
-npm run build --production
-```
-
------
-
-## 8\. 🐛 Dépannage Courant
-
-### Erreur de Connexion à la Base de Données
-**Symptôme** : `SQLSTATE[HY000] [2002] Connection refused`
-
-**Solutions** :
-- Vérifiez que le serveur MySQL est démarré
-- Vérifiez les identifiants dans `.env.local`
-- Vérifiez que le port 3306 est accessible
-- Testez la connexion : `mysql -u easybts_user -p -h 127.0.0.1`
-
-### Erreur de Permissions sur les Fichiers
-**Symptôme** : Erreurs d'écriture dans `var/cache` ou `var/log`
-
-**Solutions** :
-```bash
-# Linux/Mac
-chmod -R 777 var/
-# Ou plus sécurisé :
-chown -R www-data:www-data var/
-chmod -R 775 var/
-```
-
-### Port 8000 Déjà Utilisé
-**Symptôme** : `Address already in use`
-
-**Solutions** :
-```bash
-# Utiliser un autre port
-symfony server:start --port=8001
-# Ou trouver et arrêter le processus
-lsof -ti:8000 | xargs kill -9  # Linux/Mac
-netstat -ano | findstr :8000   # Windows
-```
 
 ### Erreurs de Migration
 **Symptôme** : Les migrations échouent
