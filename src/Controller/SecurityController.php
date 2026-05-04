@@ -109,4 +109,10 @@ class SecurityController extends AbstractController
             'registrationForm' => $form,
         ]);
     }
+
+    #[Route('/acces-refuse', name: 'app_access_denied')]
+    public function accessDenied(): Response
+    {
+        return $this->render('security/access_denied.html.twig');
+    }
 }

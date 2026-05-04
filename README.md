@@ -47,11 +47,189 @@ La sécurité est gérée par le composant **Symfony Security**.
 
 -----
 
-## 3\. 🛠️ Guide d'Installation Point-Par-Point (6 Étapes)
+## 3. 📌 Cas d'Utilisation du Projet
+
+```mermaid
+graph LR
+Visiteur["Visiteur"]
+Etudiant["Étudiant"]
+Admin["Administrateur"]
+
+UC1["Consulter l'accueil"]
+UC2["Créer un compte"]
+UC3["Se connecter"]
+UC4["Consulter formations"]
+UC5["Consulter documents"]
+UC6["Accéder à l'aide"]
+UC7["Remplir dossier d'inscription BTS"]
+UC8["Sauvegarder brouillon"]
+UC9["Soumettre dossier"]
+UC10["Consulter l'état du dossier"]
+UC11["Télécharger les documents PDF"]
+UC12["Consulter son dossier"]
+UC13["Voir tableau de bord"]
+UC14["Voir tous les dossiers"]
+UC15["Filtrer les inscriptions"]
+UC16["Consulter détail dossier"]
+UC17["Valider dossier"]
+UC18["Refuser dossier"]
+UC19["Envoyer un message à l'étudiant"]
+UC20["Consulter les utilisateurs"]
+UC21["Exporter les dossiers CSV"]
+
+Visiteur --> UC1
+Visiteur --> UC2
+Visiteur --> UC3
+Visiteur --> UC4
+Visiteur --> UC5
+Visiteur --> UC6
+
+Etudiant --> UC7
+Etudiant --> UC8
+Etudiant --> UC9
+Etudiant --> UC10
+Etudiant --> UC11
+Etudiant --> UC12
+
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
+Admin --> UC16
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC21
+
+UC9 -.-> UC7
+UC9 -.-> UC11
+UC17 -.-> UC19
+UC18 -.-> UC19
+UC16 -.-> UC17
+UC16 -.-> UC18
+```
+
+-----
+
+## 4\. 🗃️ Schéma UML de la Base de Données
+
+```mermaid
+classDiagram
+direction LR
+
+class Utilisateur {
+   +int id
+   +string identifiant
+   +string motDePasse
+   +string role
+}
+
+class Admin {
+   +string identifiant
+   +string motDePasse
+}
+
+class Etudiant {
+   +int idEtudiant
+   +string nom
+   +string prenom
+   +string tel
+   +string email
+   +date dateNaissance
+   +bool sexe
+   +string adresseMedicale
+   +string diplome
+   +text draftJson
+   +string statut
+   +text messageAdmin
+}
+
+class Adresse {
+   +string idAdresse
+   +string rue
+   +string ville
+   +string commune
+   +string departement
+}
+
+class Transport {
+   +string idTransport
+   +string vehicule
+   +string pDimmatriculation
+}
+
+class DocEtudiant {
+   +int idDocet
+   +string nomAssSco
+   +string nAssSco
+   +string adresseAssSco
+   +date lastVacc
+   +string nomDoc
+   +string adresseDoc
+   +string telDoc
+   +string nSecuSocial
+   +string carteVitale
+   +string diplome
+   +string photoIdentite
+   +string certificatScolarite
+}
+
+class ResponsableLegal {
+   +int idRespleg
+   +string nom
+   +string prenom
+   +string profession
+   +string tel
+   +string cp
+   +string email
+   +string nomEmp
+   +string adresseEmp
+}
+
+class DossSco {
+   +int idSco
+   +string regimeSco
+   +string specialite
+}
+
+class Scolarite {
+   +string idScolar
+   +string classe
+   +string lv1
+   +string lv2
+   +string etablissement
+   +string option
+}
+
+class AnneeSco {
+   +date annee
+   +string intitule
+   +datetime dateOuverture
+   +datetime dateFermeture
+}
+
+Adresse "1" <-- "0..*" Etudiant : id_adresse
+Transport "1" <-- "0..*" Etudiant : id_transport
+DocEtudiant "1" <-- "0..*" Etudiant : id_docet
+DossSco "1" <-- "0..*" Etudiant : id_sco
+ResponsableLegal "1" <-- "0..*" Etudiant : id_respleg
+Utilisateur "1" <-- "0..*" Etudiant : utilisateur_id
+
+Adresse "1" <-- "0..*" ResponsableLegal : id_adresse
+Scolarite "1" <-- "0..*" DossSco : id_scolar
+AnneeSco "1" <-- "0..*" DossSco : annee
+AnneeSco "1" <-- "0..*" Scolarite : annee
+
+Utilisateur "1" <-- "0..1" Admin : identifiant
+```
+
+-----
+
+## 5\. 🛠️ Guide d'Installation Point-Par-Point (6 Étapes)
 
 Ce guide est un chemin d'exécution séquentiel, assumant que vous partez d'une machine de développement propre (hôte) avec les prérequis installés.
 
-### 3.0. Prérequis Système
+### 5.0. Prérequis Système
 
 Avant de commencer, assurez-vous d'avoir installé les outils suivants sur votre machine :
 
@@ -74,17 +252,17 @@ mysql --version
 symfony version  # Si installé
 ```
 
-### 3.1. Étape 1 : Mise en Place de l'Infrastructure du Serveur BDD
+### 5.1. Étape 1 : Mise en Place de l'Infrastructure du Serveur BDD
 
 Le serveur de base de données doit être créé et configuré pour être accessible depuis la machine hôte.
 
-#### 3.1.1. Choix et Initialisation du Serveur SGBD
+#### 5.1.1. Choix et Initialisation du Serveur SGBD
 
 * **Si VM (Virtual Machine)** : Créez une VM (ex: Ubuntu), installez le paquet `mysql-server` et assurez-vous que le **port 3306 est ouvert** et accessible depuis l'IP de votre machine hôte.
 * **Si Docker (Recommandé en Dev)** : Lancez un conteneur MariaDB/MySQL.
 * **Si Local** : Utilisez le serveur MySQL/MariaDB installé localement (XAMPP, WAMP, ou installation native).
 
-#### 3.1.2. Création de l'Utilisateur de l'Application
+#### 5.1.2. Création de l'Utilisateur de l'Application
 
 Connectez-vous à la console MySQL de votre serveur BDD pour créer l'utilisateur qui sera utilisé par Symfony.
 
@@ -94,7 +272,7 @@ Connectez-vous à la console MySQL de votre serveur BDD pour créer l'utilisateu
 | `GRANT ALL PRIVILEGES ON easybts_db.* TO 'easybts_user'@'%';` | Donne tous les droits nécessaires à Doctrine pour créer et manipuler la base de données `easybts_db`. |
 | `FLUSH PRIVILEGES;` | Active les nouvelles permissions immédiatement. |
 
-### 3.2. Étape 2 : Récupération du Code et Dépendances
+### 5.2. Étape 2 : Récupération du Code et Dépendances
 
 Ces commandes sont exécutées sur votre **machine hôte** (poste de développement).
 
@@ -105,7 +283,7 @@ Ces commandes sont exécutées sur votre **machine hôte** (poste de développem
 | **Dépendances PHP** | `composer install` | Lit le fichier `composer.lock` et télécharge précisément toutes les dépendances Backend (Symfony, Doctrine). |
 | **Dépendances Frontend** | `npm install @gouvfr/dsfr` | Installe le paquet du **Design System de l'État Français (DSFR)** pour les composants visuels. |
 
-### 3.3. Étape 3 : Configuration du Lien BDD et Variables d'Environnement
+### 5.3. Étape 3 : Configuration du Lien BDD et Variables d'Environnement
 
 Cette étape connecte le code au serveur BDD et configure les paramètres essentiels de l'application.
 
@@ -144,7 +322,7 @@ php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate --no-interaction
 ```
 
-### 3.4. Étape 4 : Initialisation du Schéma et Insertion des Données de Test 📝
+### 5.4. Étape 4 : Initialisation du Schéma et Insertion des Données de Test 📝
 
 Pour le développement, nous créons d'abord le schéma complet, puis injectons 15 dossiers de test, incluant tous les scénarios de statut possibles.
 
@@ -174,7 +352,7 @@ mysql -u easybts_user -p easybts_db < jeu_donnees.sql
 | **Étudiant (Refusé)** | `marc.legrand@test.com` | `password` | `statut: refuse` |
 | **Étudiant (En attente)** | `lea.bertrand@test.com` | `password` | `statut: en_attente` |
 
-### 3.5. Étape 5 : Compilation des Assets Frontend (Optionnel)
+### 5.5. Étape 5 : Compilation des Assets Frontend (Optionnel)
 
 Si le projet utilise Webpack Encore pour gérer les assets :
 
@@ -184,7 +362,7 @@ npm run build
 npm run watch
 ```
 
-### 3.6. Étape 6 : Démarrage du Serveur et Validation Finale
+### 5.6. Étape 6 : Démarrage du Serveur et Validation Finale
 
 L'application est maintenant entièrement configurée et prête à être exécutée.
 
@@ -208,7 +386,7 @@ php -S 127.0.0.1:8000 -t public/
 
 -----
 
-## 4\. 📁 Structure du Projet
+## 6\. 📁 Structure du Projet
 
 ```
 easybts/
@@ -237,7 +415,7 @@ easybts/
 
 -----
 
-## 5\. 🔧 Commandes Utiles
+## 7\. 🔧 Commandes Utiles
 
 ### Gestion de la Base de Données
 ```bash
@@ -286,7 +464,7 @@ npm run build --production
 
 -----
 
-## 6\. 🐛 Dépannage Courant
+## 8\. 🐛 Dépannage Courant
 
 ### Erreur de Connexion à la Base de Données
 **Symptôme** : `SQLSTATE[HY000] [2002] Connection refused`
@@ -334,7 +512,7 @@ php bin/console doctrine:migrations:migrate
 
 -----
 
-## 7\. 📝 Contribution et Licence
+## 9\. 📝 Contribution et Licence
 
 ### Contribution
 Les contributions sont les bienvenues ! Pour contribuer :
@@ -349,7 +527,7 @@ Ce projet est développé dans le cadre du Lycée Fulbert pour la gestion des in
 
 -----
 
-## 8\. 📞 Support
+## 10\. 📞 Support
 
 Pour toute question ou problème :
 - Consultez la documentation Symfony : https://symfony.com/doc/current/index.html

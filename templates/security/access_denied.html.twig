@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé{% endblock %}
+
+{% block body %}
+<div class="fr-container fr-py-6w">
+    <div class="fr-grid-row fr-grid-row--center">
+        <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
+            <div class="fr-callout">
+                <h1 class="fr-callout__title fr-h3">
+                    <span class="fr-icon-lock-line fr-mr-1w" aria-hidden="true"></span>
+                    Accès refusé
+                </h1>
+                <p class="fr-callout__text">
+                    Vous n'avez pas les droits nécessaires pour accéder à cette page.
+                </p>
+            </div>
+
+            <div class="fr-btns-group fr-mt-4w">
+                {% if app.user %}
+                    <a class="fr-btn" href="{{ path('app_home') }}" title="Retourner à la page d'accueil">
+                        Retour à l'accueil
+                    </a>
+                    <a class="fr-btn fr-btn--secondary" href="{{ path('app_logout') }}" title="Se déconnecter">
+                        Se déconnecter
+                    </a>
+                {% else %}
+                    <a class="fr-btn" href="{{ path('app_login') }}" title="Accéder à la page de connexion">
+                        Se connecter
+                    </a>
+                    <a class="fr-btn fr-btn--secondary" href="{{ path('app_home') }}" title="Retourner à la page d'accueil">
+                        Retour à l'accueil
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

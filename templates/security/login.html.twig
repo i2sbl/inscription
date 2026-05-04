@@ -10,7 +10,8 @@
 
             {% if error %}
                 <div class="fr-alert fr-alert--error fr-mb-4w" role="alert" id="login-error">
-                    <p>{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+                    <h3 class="fr-alert__title">Identifiants incorrects</h3>
+                    <p>L'identifiant ou le mot de passe saisi est incorrect. Veuillez vérifier vos informations et réessayer.</p>
                 </div>
             {% endif %}
 
