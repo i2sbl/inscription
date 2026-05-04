@@ -441,9 +441,11 @@ Vous êtes maintenant prêt(e) à vous inscrire ! Remplissez votre dossier tranq
 
 ### Diagramme de Cas d'Usage
 
-Ce diagramme montre tous les acteurs et les fonctionnalités qu'ils peuvent faire :
+![Diagramme de Cas d'Usage](use%20case%202.png "Diagramme de Cas d'Usage - EasyBTS")
 
-#### Visiteur (non connecté)
+Ce diagramme montre les trois profils d'utilisateurs et leurs actions :
+
+**Visiteur (non connecté)**
 - Consulter l'accueil
 - Créer un compte
 - Se connecter
@@ -451,18 +453,18 @@ Ce diagramme montre tous les acteurs et les fonctionnalités qu'ils peuvent fair
 - Consulter les documents
 - Accéder à l'aide
 
-#### Étudiant (connecté)
+**Étudiant (connecté)**
 - Remplir le dossier d'inscription BTS
-- Sauvegarder le brouillon (continuer plus tard)
-- Soumettre le dossier definitivement
+- Sauvegarder le brouillon
+- Soumettre le dossier
 - Consulter l'état du dossier
 - Télécharger les documents PDF
 - Consulter les détails de son dossier
 
-#### Administrateur (connecté)
+**Administrateur (connecté)**
 - Voir le tableau de bord
 - Voir tous les dossiers
-- Filtrer les inscriptions (par statut, par BTS)
+- Filtrer les inscriptions
 - Consulter le détail d'un dossier
 - Valider un dossier
 - Refuser un dossier
@@ -470,111 +472,35 @@ Ce diagramme montre tous les acteurs et les fonctionnalités qu'ils peuvent fair
 - Consulter les utilisateurs
 - Exporter les dossiers en CSV
 
-**Relations entre les cas d'utilisation :**
-- La soumission dépend du remplissage du formulaire
-- La validation/refus peut déclencher l'envoi d'un message
-- La consultation du détail permet la validation/refus
-
 ### Schéma UML de la Base de Données
 
-La base de données est organisée autour de plusieurs entités connectées les unes aux autres :
+![Schéma UML - Base de Données](shema%20uml%202.png "Schéma UML - Architecture de la Base de Données")
 
-#### Entité Utilisateur
-- **id** : identifiant unique
-- **identifiant** : email ou nom unique
-- **motDePasse** : mot de passe chiffré
-- **role** : ROLE_USER ou ROLE_ADMIN
+Le schéma montre tous les **10 entités** et leurs relations :
 
-Relations :
-- 1 Utilisateur → N Étudiant
-- 1 Utilisateur → 0 ou 1 Admin
+**Utilisateur** (Authentification)
+- Identifiant unique pour se connecter
+- Mot de passe chiffré
+- Rôle (USER ou ADMIN)
 
-#### Entité Etudiant (la plus importante)
-- **idEtudiant** : identifiant unique
-- **nom, prénom** : informations de base
-- **email, téléphone** : coordonnées
-- **dateNaissance, sexe** : données personnelles
-- **statut** : en_attente, valide, ou refuse
-- **draftJson** : sauvegarde du brouillon
-- **messageAdmin** : message de réponse de l'admin
+**Etudiant** (Centre du système)
+- Toutes les informations du candidat
+- Statut du dossier (en_attente, valide, refuse)
+- Brouillon sauvegardé
+- Message de l'administration
 
-Relations :
-- 1 Utilisateur → 1 Étudiant (un compte = un dossier)
-- 1 Adresse → 1 Étudiant
-- 1 Transport → 1 Étudiant
-- 1 DocEtudiant → 1 Étudiant
-- 1 DossSco → 1 Étudiant
-- 1 ResponsableLegal → 1 Étudiant
+**Relationships directes avec Etudiant :**
+- 1 Adresse (rue, ville, commune, département)
+- 1 Transport (véhicule, immatriculation)
+- 1 DocEtudiant (documents : carte Vitale, diplôme, photo, certificat)
+- 1 ResponsableLegal (parent/tuteur)
+- 1 DossSco (régime scolaire, spécialité)
+- 1 Utilisateur (compte de connexion)
 
-#### Entité Adresse
-- **idAdresse** : identifiant unique
-- **rue, ville, commune, département**
-
-Utilisée par : Étudiant (adresse du candidat)
-
-#### Entité ResponsableLegal
-- **idRespleg** : identifiant unique
-- **nom, prénom, profession**
-- **email, téléphone**
-- **nomEmp, adresseEmp** : entreprise (optionnel)
-
-Utilisée par : Étudiant (parent ou tuteur)
-
-#### Entité Transport
-- **idTransport** : identifiant unique
-- **véhicule** : nom de la ligne de transport
-- **plaque d'immatriculation**
-
-Utilisée par : Étudiant (moyen de transport scolaire)
-
-#### Entité DossSco (Dossier Scolaire)
-- **idSco** : identifiant unique
-- **regimeSco** : internat, demi-pensionnaire, externe
-- **spécialité** : option choisie
-- Relation vers **Scolarite** : classe, LV1, LV2, établissement
-- Relation vers **AnneeSco** : année scolaire
-
-#### Entité DocEtudiant (Documents)
-- **idDocet** : identifiant unique
-- **nomAssSco** : nom de l'assurance scolaire
-- **carteVitale, diplôme, photoIdentite, certificatScolarite** : noms des fichiers
-- **nSecuSocial** : numéro de sécurité sociale
-
-#### Entité Scolarite (Informations Scolaires)
-- **idScolar** : identifiant unique
-- **classe** : BTS SIO, première année, etc.
-- **LV1, LV2** : langues vivantes
-- **établissement** : établissement d'origine
-
-#### Entité AnneeSco (Année Scolaire)
-- **année** : année (ex: 2025-2026)
-- **intitulé** : libellé
-- **dateOuverture** : quand commencent les inscriptions
-- **dateFermeture** : quand ferment les inscriptions
-
-#### Relations Principales
-
-```
-Utilisateur
-    |
-    ├─→ Etudiant
-            |
-            ├─→ Adresse
-            ├─→ ResponsableLegal
-            ├─→ Transport
-            ├─→ DocEtudiant
-            ├─→ DossSco
-            |       |
-            |       ├─→ Scolarite
-            |       └─→ AnneeSco
-            |
-```
-
-**Tout est centré autour d'un Étudiant :**
-- Un utilisateur crée un compte
-- Cet utilisateur crée un SEUL dossier d'inscription (Etudiant)
-- Ce dossier contient tout : adresse, documents, responsable légal, etc.
-- L'administration modifie le statut et ajoute un message
+**Relationships indirectes :**
+- DossSco → Scolarite (classe, LV1, LV2, établissement)
+- DossSco → AnneeSco (année scolaire, dates d'ouverture/fermeture)
+- Adresse → ResponsableLegal (adresse du parent/tuteur)
 
 ---
 
@@ -666,145 +592,32 @@ inscription/
 
 ## �️ Architecture Base de Données Détaillée
 
-### Schéma Visual des Relations
+### Vue d'ensemble Simplifiée
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                      ARCHITECTURE GÉNÉRALE                        │
-└──────────────────────────────────────────────────────────────────┘
+Voir le **Schéma UML** présenté ci-dessus pour la représentation complète et détaillée.
 
-                           UTILISATEUR
-                        (1 compte = 1 personne)
-                                |
-                  ┌─────────────┼─────────────┐
-                  |             |             |
-              (PK: id)       (FK)          (contains)
-                  |             |             |
-           identifiant    role: USER    Etudiant
-           motDePasse         |             (1-to-1)
-           role           ROLE_USER
-                          ROLE_ADMIN
+**Points clés :**
+- **10 entités** métier
+- **1 entité centrale** : Etudiant
+- **Architecture relationnelle** avec contraintes d'intégrité
 
-                              |
-                    ┌─────────┴──────────┬─────────────┐
-                    |                    |             |
-                Etudiant            Adresse        Responsable
-             (PK: idEtudiant)    (PK: idAdresse)  Légal
-                    |                    |        (PK: idRespleg)
-           nom, prénom            rue     |       nom, prénom
-           email, tel             ville   |       email, tel
-           dateNaissance          commune |       profession
-           sexe                   dept    |
-           statut          (FK)───┘       |
-           draftJson                      |
-           messageAdmin                 (FK)
-                    |
-        ┌───────────┼────────┬──────────┐
-        |           |        |          |
-    Transport    DossSco  DocEtudiant   |
- (PK: idTrans)  (PK: idSco)(PK: idDoc) |
-    véhicule     régime     carteVitale|
-    immatric     spécialité diplôme     |
-                                 |      |
-                          ┌──────┴──────┤
-                          |             |
-                      Scolarite     AnneeSco
-                   (PK: idScolar) (PK: année)
-                      classe       intitulé
-                      LV1, LV2     dateOuv
-                      établ        dateFerm
-```
+### Règles d'Intégrité Principales
 
-### Règles d'Intégrité des Données
-
-#### Constraints (Contraintes)
-- **PRIMARY KEY** : chaque table a un identifiant unique
-- **FOREIGN KEY** : les relations entre tables sont respectées
-- **UNIQUE** : `identifiant` dans Utilisateur (pas 2 comptes identiques)
-- **NOT NULL** : les champs obligatoires sont marqués
-
-#### Règles Métier
 1. **Un Utilisateur = Un Étudiant** (relation 1:1)
-   - Impossible d'avoir 2 dossiers avec le même compte
-   - Impossible d'être utilisateur sans avoir un dossier
+   - Un compte = un dossier unique
 
-2. **Un Étudiant a exactement une Adresse**
-   - Pas d'adresse vide, l'adresse est obligatoire
+2. **L'Étudiant est l'entité centrale**
+   - Toutes les données convergent vers Étudiant
+   - Statut limité à : en_attente, valide, refuse
 
-3. **Un Étudiant peut avoir 0 ou 1 Responsable Légal**
-   - Optionnel (pour les majeurs)
-
-4. **Les Statuts sont limités**
-   - `en_attente` : par défaut
-   - `valide` : accepté par l'admin
-   - `refuse` : rejeté par l'admin
-
-5. **Les Brouillons sont temporaires**
-   - Stockés dans `Etudiant.draftJson`
+3. **Les Brouillons**
+   - Sauvegardés dans `Étudiant.draftJson`
    - Supprimés après soumission finale
 
-### Flux de Transformation des Données
-
-```
-ÉTAPE 1 : Création du Compte
-┌─────────────────┐   Identifiant
-│ Nouvel Utilisateur ──→ Mot de passe
-│                 │
-└────────┬────────┘
-         │ Créé + ROLE_USER
-         ▼
-    ┌─────────────────┐
-    │ Table Utilisateur│
-    │  ROLE_USER      │
-    └─────────────────┘
-
-ÉTAPE 2 : Création du Dossier
-┌────────────────────────────────┐
-│ Étudiant remplit :
-│ - Infos personnelles    ─→ Étudiant
-│ - Adresse               ─→ Adresse
-│ - Parent/Tuteur         ─→ ResponsableLegal
-│ - Transport             ─→ Transport
-│ - Scolarité             ─→ DossSco + Scolarite
-│ - Documents             ─→ DocEtudiant
-│ Clique "Soumettre"
-└────────┬─────────────────────────────┘
-         │ Toutes les données validées
-         ▼
-    ┌────────────────────┐
-    │ Étudiant créé      │
-    │ statut:en_attente   │
-    │ toutes relations   │
-    │ prêtes             │
-    └────────────────────┘
-
-ÉTAPE 3 : Traitement par Admin
-┌────────────────────────────────┐   Regarder tous
-│ Admin sur le Dashboard          │   les documents
-│ Voir les dossiers filtrés       │   et données
-└────────┬────────────────────────┘
-         │ Consulte détail dossier
-    ┌────┴────┐
-    ▼         ▼
- Valider    Refuser
-    │         │
-    ▼         ▼
-  Statut ─→ Email automatique
-  valide     au candidat
-  Ou
-  refuse
-```
-
-### Types de Données Utilisés
-
-| Type | Exemples | Utilisation |
-|------|----------|-------------|
-| **VARCHAR(100)** | nom, prénom, email | Texte court limité |
-| **TEXT** | messageAdmin, draftJson | Texte long (messages, JSON) |
-| **DATE** | dateNaissance, dateOuverture | Dates sans heure |
-| **DATETIME** | createdAt, updatedAt | Dates avec heure |
-| **BOOLEAN** | sexe (M/F) | Vrai/Faux |
-| **INT** | idEtudiant, idDocet | Nombres entiers |
+4. **Contraintes Doctrine ORM**
+   - PRIMARY KEY sur chaque table
+   - FOREIGN KEY sur les relations
+   - UNIQUE sur `Utilisateur.identifiant`
 
 ### Index et Performance
 
