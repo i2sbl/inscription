@@ -138,7 +138,7 @@ Si vous avez déjà tous ces logiciels, vous pouvez passer à la section **"Éta
 3. Navigez jusqu'à ce dossier. Par exemple :
    - **Windows** : `cd C:\Mes Documents`
    - **Mac/Linux** : `cd ~/Documents`
-4. Tapez : `git clone https://github.com/Wilou-36/Inscription easybts`
+4. Tapez : `git clone https://github.com/i2sbl/inscription easybts`
 5. Le code va se télécharger dans un dossier nommé `easybts`
 6. Tapez : `cd easybts`
 
